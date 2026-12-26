@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan History | SecureScan</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="dashboard-body">
+
+    <div class="dashboard">
+
+        <aside class="sidebar">
+
+            <div class="brand">
+                <span class="brand-icon">🛡</span>
+                <span>SecureScan</span>
+            </div>
+
+            <p class="menu-label">MAIN MENU</p>
+
+            <a href="/" class="nav-link">⌂ Dashboard</a>
+            <a href="/history" class="nav-link active">◷ Scan History</a>
+
+            <div class="sidebar-bottom">
+                <p class="menu-label">SECURITY</p>
+
+                <div class="security-note">
+                    <span class="status-dot"></span>
+                    Local Scanner Active
+                </div>
+
+                <p class="sidebar-footer">
+                    Website Vulnerability Scanner<br>
+                    Version 1.0
+                </p>
+            </div>
+
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h1>Scan History</h1>
+                    <p>Review previously detected security issues.</p>
+                </div>
+
+                <a href="/" class="back-button">
+                    ← Back to Dashboard
+                </a>
+            </header>
+
+            <section class="history-intro">
+                <h2>Previous Security Findings</h2>
+                <p>
+                    Records stored in your MySQL database.
+                </p>
+            </section>
+
+            {% if results %}
+
+                <div class="history-count">
+                    Total Records: {{ results|length }}
+                </div>
+
+                {% for item in results %}
+
+                    <article class="history-card">
+
+                        <div class="history-card-header">
+                            <h3>{{ item.vulnerability_name }}</h3>
+
+                            <span class="severity-badge {{ item.severity|lower }}">
+                                {{ item.severity }}
+                            </span>
+                        </div>
+
+                        <div class="history-target">
+                            <span>TARGET WEBSITE</span>
+                            <p>{{ item.target_url }}</p>
+                        </div>
+
+                        <div class="history-detail">
+                            <h4>Description</h4>
+                            <p>{{ item.description }}</p>
+                        </div>
+
+                        <div class="history-detail recommendation">
+                            <h4>Recommended Action</h4>
+                            <p>{{ item.recommendation }}</p>
+                        </div>
+
+                        <div class="history-date">
+                            Scanned At: {{ item.scanned_at }}
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty-results">
+                    <h2>No Scan History Available</h2>
+                    <p>Run your first security scan to create records.</p>
+                </div>
+
+            {% endif %}
+
+            <div class="results-actions">
+                <a href="/" class="scan-button">
+                    Start New Scan →
+                </a>
+            </div>
+
+            <footer class="dashboard-footer">
+                SecureScan © 2026 | Website Vulnerability Scanner
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

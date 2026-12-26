@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Scan Results | SecureScan</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="dashboard-body">
+
+    {% set counts = namespace(critical=0, high=0, medium=0, low=0) %}
+
+    {% for item in findings %}
+        {% if item.severity|lower == 'critical' %}
+            {% set counts.critical = counts.critical + 1 %}
+        {% elif item.severity|lower == 'high' %}
+            {% set counts.high = counts.high + 1 %}
+        {% elif item.severity|lower == 'medium' %}
+            {% set counts.medium = counts.medium + 1 %}
+        {% elif item.severity|lower == 'low' %}
+            {% set counts.low = counts.low + 1 %}
+        {% endif %}
+    {% endfor %}
+
+    <div class="dashboard">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-icon">🛡</span>
+                <span>SecureScan</span>
+            </div>
+
+            <p class="menu-label">MAIN MENU</p>
+
+            <a href="/" class="nav-link">⌂ Dashboard</a>
+            <a href="/history" class="nav-link">◷ Scan History</a>
+
+            <div class="sidebar-bottom">
+                <p class="menu-label">SECURITY</p>
+                <div class="security-note">
+                    <span class="status-dot"></span>
+                    Local Scanner Active
+                </div>
+                <p class="sidebar-footer">
+                    Website Vulnerability Scanner<br>
+                    Version 1.0
+                </p>
+            </div>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h1>Security Scan Results</h1>
+                    <p>Review detected security issues and recommendations.</p>
+                </div>
+
+                <a href="/" class="back-button">
+                    ← Back to Dashboard
+                </a>
+            </header>
+
+            <section class="scan-target">
+                <div>
+                    <p class="target-label">SCANNED TARGET</p>
+                    <h2>{{ url }}</h2>
+                </div>
+
+                <div class="http-status">
+                    <span>HTTP STATUS</span>
+                    <strong>{{ status_code }}</strong>
+                </div>
+            </section>
+
+            <section class="result-summary">
+                <div class="result-stat">
+                    <p>Total Findings</p>
+                    <h2>{{ findings|length }}</h2>
+                </div>
+
+                <div class="result-stat critical-stat">
+                    <p>Critical</p>
+                    <h2>{{ counts.critical }}</h2>
+                </div>
+
+                <div class="result-stat high-stat">
+                    <p>High</p>
+                    <h2>{{ counts.high }}</h2>
+                </div>
+
+                <div class="result-stat medium-stat">
+                    <p>Medium</p>
+                    <h2>{{ counts.medium }}</h2>
+                </div>
+
+                <div class="result-stat low-stat">
+                    <p>Low</p>
+                    <h2>{{ counts.low }}</h2>
+                </div>
+            </section>
+
+            <section class="findings-section">
+
+                <div class="findings-heading">
+                    <div>
+                        <h2>Detected Security Issues</h2>
+                        <p>Detailed findings from the security checks.</p>
+                    </div>
+
+                    <span class="scan-badge">SCAN COMPLETED</span>
+                </div>
+
+                {% if findings %}
+
+                    {% for item in findings %}
+
+                        <article class="finding-card">
+
+                            <div class="finding-title">
+                                <h3>{{ item.name }}</h3>
+
+                                <span class="severity-badge {{ item.severity|lower }}">
+                                    {{ item.severity }}
+                                </span>
+                            </div>
+
+                            <div class="finding-detail">
+                                <h4>Description</h4>
+                                <p>{{ item.description }}</p>
+                            </div>
+
+                            <div class="recommendation">
+                                <h4>Recommended Action</h4>
+                                <p>{{ item.recommendation }}</p>
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="empty-results">
+                        <h2>No Issues Detected</h2>
+                        <p>No issues were detected by the current security checks.</p>
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+            <div class="results-actions">
+                <a href="/" class="scan-button">
+                    Start Another Scan →
+                </a>
+
+                <a href="/history" class="history-button">
+                    View Scan History
+                </a>
+            </div>
+
+            <footer class="dashboard-footer">
+                SecureScan © 2026 | Website Vulnerability Scanner
+            </footer>
+
+        </main>
+    </div>
+
+</body>
+</html>
