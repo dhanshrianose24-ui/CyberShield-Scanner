@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,119 +11,175 @@
 
 <body class="dashboard-body">
 
-    <div class="dashboard">
+<div class="dashboard">
 
-        <aside class="sidebar">
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">🛡</span>
+            <span>SecureScan</span>
+        </div>
 
-            <div class="brand">
-                <span class="brand-icon">🛡</span>
-                <span>SecureScan</span>
+        <p class="menu-label">MAIN MENU</p>
+        <a href="/" class="nav-link">⌂ Dashboard</a>
+        <a href="/history" class="nav-link active">◷ Scan History</a>
+
+        <div class="sidebar-bottom">
+            <p class="menu-label">SECURITY</p>
+            <div class="security-note">
+                <span class="status-dot"></span>
+                Local Scanner Active
+            </div>
+            <p class="sidebar-footer">
+                Website Vulnerability Scanner<br>
+                Version 1.0
+            </p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Scan History</h1>
+                <p>Review and manually verify security findings.</p>
+            </div>
+            <a href="/" class="back-button">← Back to Dashboard</a>
+        </header>
+
+        <section class="history-intro">
+            <h2>Previous Security Findings</h2>
+            <p>Records stored in your MySQL database.</p>
+        </section>
+
+        {% if results %}
+
+            <div class="history-count">
+                Total Records: {{ results|length }}
             </div>
 
-            <p class="menu-label">MAIN MENU</p>
+            {% for item in results %}
 
-            <a href="/" class="nav-link">⌂ Dashboard</a>
-            <a href="/history" class="nav-link active">◷ Scan History</a>
+            <article class="history-card">
 
-            <div class="sidebar-bottom">
-                <p class="menu-label">SECURITY</p>
+                <div class="history-card-header">
+                    <h3>{{ item.vulnerability_name }}</h3>
 
-                <div class="security-note">
-                    <span class="status-dot"></span>
-                    Local Scanner Active
+                    <span class="severity-badge {{ item.severity|lower }}">
+                        {{ item.severity }}
+                    </span>
                 </div>
 
-                <p class="sidebar-footer">
-                    Website Vulnerability Scanner<br>
-                    Version 1.0
-                </p>
+                <div class="history-target">
+                    <span>TARGET WEBSITE</span>
+                    <p>{{ item.target_url }}</p>
+                </div>
+
+                <div class="history-detail">
+                    <h4>Description</h4>
+                    <p>{{ item.description }}</p>
+                </div>
+
+                <div class="history-detail recommendation">
+                    <h4>Recommended Action</h4>
+                    <p>{{ item.recommendation }}</p>
+                </div>
+
+                <div class="history-date">
+                    Scanned At: {{ item.scanned_at }}
+                </div>
+
+                <hr>
+
+                <div class="verification-section">
+
+                    <h3>Manual Verification</h3>
+
+                    <p>
+                        Current Status:
+                        <strong>{{ item.verification_status }}</strong>
+                    </p>
+
+                    {% if item.verified_at %}
+                    <p>Verified At: {{ item.verified_at }}</p>
+                    {% endif %}
+
+                    <form method="POST"
+                          action="{{ url_for('verify_finding',
+                                             record_id=item.id) }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <label for="status-{{ item.id }}">
+                            Verification Status
+                        </label>
+
+                        <select name="verification_status"
+                                id="status-{{ item.id }}"
+                                required>
+
+                            <option value="Pending"
+                                {% if item.verification_status == 'Pending' %}selected{% endif %}>
+                                Pending
+                            </option>
+
+                            <option value="Verified"
+                                {% if item.verification_status == 'Verified' %}selected{% endif %}>
+                                Verified
+                            </option>
+
+                            <option value="False Positive"
+                                {% if item.verification_status == 'False Positive' %}selected{% endif %}>
+                                False Positive
+                            </option>
+
+                        </select>
+
+                        <label for="notes-{{ item.id }}">
+                            Verification Notes
+                        </label>
+
+                        <textarea
+                            name="verification_notes"
+                            id="notes-{{ item.id }}"
+                            rows="3"
+                            placeholder="Enter manual testing observations..."
+                        >{{ item.verification_notes or '' }}</textarea>
+
+                        <button type="submit" class="scan-button">
+                            Save Verification
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-results">
+                <h2>No Scan History Available</h2>
+                <p>Run your first security scan to create records.</p>
             </div>
 
-        </aside>
+        {% endif %}
 
-        <main class="main-content">
+        <div class="results-actions">
+            <a href="/" class="scan-button">
+                Start New Scan →
+            </a>
+        </div>
 
-            <header class="topbar">
-                <div>
-                    <h1>Scan History</h1>
-                    <p>Review previously detected security issues.</p>
-                </div>
+        <footer class="dashboard-footer">
+            SecureScan © 2026 | Website Vulnerability Scanner
+        </footer>
 
-                <a href="/" class="back-button">
-                    ← Back to Dashboard
-                </a>
-            </header>
-
-            <section class="history-intro">
-                <h2>Previous Security Findings</h2>
-                <p>
-                    Records stored in your MySQL database.
-                </p>
-            </section>
-
-            {% if results %}
-
-                <div class="history-count">
-                    Total Records: {{ results|length }}
-                </div>
-
-                {% for item in results %}
-
-                    <article class="history-card">
-
-                        <div class="history-card-header">
-                            <h3>{{ item.vulnerability_name }}</h3>
-
-                            <span class="severity-badge {{ item.severity|lower }}">
-                                {{ item.severity }}
-                            </span>
-                        </div>
-
-                        <div class="history-target">
-                            <span>TARGET WEBSITE</span>
-                            <p>{{ item.target_url }}</p>
-                        </div>
-
-                        <div class="history-detail">
-                            <h4>Description</h4>
-                            <p>{{ item.description }}</p>
-                        </div>
-
-                        <div class="history-detail recommendation">
-                            <h4>Recommended Action</h4>
-                            <p>{{ item.recommendation }}</p>
-                        </div>
-
-                        <div class="history-date">
-                            Scanned At: {{ item.scanned_at }}
-                        </div>
-
-                    </article>
-
-                {% endfor %}
-
-            {% else %}
-
-                <div class="empty-results">
-                    <h2>No Scan History Available</h2>
-                    <p>Run your first security scan to create records.</p>
-                </div>
-
-            {% endif %}
-
-            <div class="results-actions">
-                <a href="/" class="scan-button">
-                    Start New Scan →
-                </a>
-            </div>
-
-            <footer class="dashboard-footer">
-                SecureScan © 2026 | Website Vulnerability Scanner
-            </footer>
-
-        </main>
-
-    </div>
+    </main>
+</div>
 
 </body>
 </html>

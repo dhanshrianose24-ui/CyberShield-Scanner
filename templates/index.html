@@ -7,152 +7,232 @@
     <title>SecureScan | Vulnerability Scanner</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
+
 <body class="dashboard-body">
 
-    <div class="dashboard">
+<div class="dashboard">
 
-        <aside class="sidebar">
-            <div class="brand">
-                <span class="brand-icon">🛡</span>
-                <span>SecureScan</span>
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">🛡</span>
+            <span>SecureScan</span>
+        </div>
+
+        <p class="menu-label">MAIN MENU</p>
+        <a href="/" class="nav-link active">⌂ Dashboard</a>
+        <a href="/history" class="nav-link">◷ Scan History</a>
+
+        <div class="sidebar-bottom">
+            <p class="menu-label">SECURITY</p>
+            <div class="security-note">
+                <span class="status-dot"></span>
+                Scanner Active
+            </div>
+            <p class="sidebar-footer">
+                Website Vulnerability Scanner<br>
+                Version 1.0
+            </p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Security Dashboard</h1>
+                <p>Monitor and analyze website security.</p>
+            </div>
+            <div class="admin-label">Security Analyst</div>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <h2>Welcome to SecureScan</h2>
+                <p>Identify common website security weaknesses with automated checks.</p>
+            </div>
+            <div class="shield-decoration">🛡</div>
+        </section>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <p>Scanner Status</p>
+                <h2 class="stat-green">● Active</h2>
+                <span>Ready to scan authorized targets</span>
             </div>
 
-            <p class="menu-label">MAIN MENU</p>
-
-            <a href="/" class="nav-link active">⌂ Dashboard</a>
-            <a href="/history" class="nav-link">◷ Scan History</a>
-
-            <div class="sidebar-bottom">
-                <p class="menu-label">SECURITY</p>
-                <div class="security-note">
-                    <span class="status-dot"></span>
-                    Local Scanner Active
-                </div>
-                <p class="sidebar-footer">Website Vulnerability Scanner<br>Version 1.0</p>
+            <div class="stat-card">
+                <p>Detection Modules</p>
+                <h2>5</h2>
+                <span>Security checks configured</span>
             </div>
-        </aside>
 
-        <main class="main-content">
+            <div class="stat-card">
+                <p>Target Scope</p>
+                <h2>Restricted</h2>
+                <span>Authorized testing only</span>
+            </div>
 
-            <header class="topbar">
+        </section>
+
+        <section class="scan-panel">
+
+            <div class="section-heading">
                 <div>
-                    <h1>Security Dashboard</h1>
-                    <p>Monitor and analyze your local website security.</p>
+                    <h2>Start New Security Scan</h2>
+                    <p>Enter an authorized website URL.</p>
                 </div>
-                <div class="admin-label">Security Analyst</div>
-            </header>
+                <span class="scan-badge">AUTHORIZED SCAN</span>
+            </div>
 
-            <section class="welcome-section">
-                <div>
-                    <h2>Welcome to SecureScan</h2>
-                    <p>Identify common website security weaknesses with automated checks.</p>
-                </div>
-                <div class="shield-decoration">🛡</div>
-            </section>
+            {% if error %}
+                <div class="error">{{ error }}</div>
+            {% endif %}
 
-            <section class="stats-grid">
-                <div class="stat-card">
-                    <p>Scanner Status</p>
-                    <h2 class="stat-green">● Active</h2>
-                    <span>Ready to scan local targets</span>
-                </div>
+            <form method="POST" action="/" class="scan-form">
 
-                <div class="stat-card">
-                    <p>Detection Modules</p>
-                    <h2>5</h2>
-                    <span>Security checks configured</span>
-                </div>
+                <label for="url">Target Website URL</label>
 
-                <div class="stat-card">
-                    <p>Target Scope</p>
-                    <h2>Localhost</h2>
-                    <span>Authorized local testing only</span>
-                </div>
-            </section>
-
-            <section class="scan-panel">
-                <div class="section-heading">
-                    <div>
-                        <h2>Start New Security Scan</h2>
-                        <p>Enter the URL of your local test application.</p>
-                    </div>
-                    <span class="scan-badge">LOCAL SCAN</span>
+                <div class="input-group">
+                    <span class="input-prefix">URL</span>
+                    <input
+                        type="url"
+                        id="url"
+                        name="url"
+                        placeholder="https://example.com"
+                        value="{{ request.form.get('url', '') }}"
+                        required
+                    >
                 </div>
 
-                {% if error %}
-                    <div class="error">{{ error }}</div>
-                {% endif %}
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
 
-                <form method="POST" action="/" class="scan-form">
-                    <label for="url">Target Website URL</label>
+                <div class="consent-panel">
 
-                    <div class="input-group">
-                        <span class="input-prefix">URL</span>
+                    <h3>Website Authorization</h3>
+
+                    <p>
+                        Before scanning, confirm that you own this website
+                        or have explicit permission from its owner.
+                    </p>
+
+                    <label class="consent-label">
                         <input
-                            type="url"
-                            id="url"
-                            name="url"
-                            placeholder="http://127.0.0.1:5001/"
+                            type="checkbox"
+                            name="consent"
+                            value="yes"
                             required
                         >
-                    </div>
 
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        I confirm that I own this website or have
+                        authorization to perform security testing
+                        on the entered target.
+                    </label>
 
-                    <button type="submit" class="scan-button">
-                        Start Security Scan →
-                    </button>
-                </form>
+                    <label class="consent-label">
+                        <input
+                            type="checkbox"
+                            name="scope_consent"
+                            value="yes"
+                            required
+                        >
 
-                <div class="scan-info">
-                    <span>ⓘ</span>
-                    Only scan websites running locally that you own or are authorized to test.
+                        I agree to scan only the authorized website
+                        and its approved testing scope.
+                    </label>
+
                 </div>
-            </section>
+                <div class="scan-modules">
 
-            <section class="modules-section">
-                <h2>Active Detection Modules</h2>
+    <h3>Select Scanning Modules</h3>
+    <p>Select the security checks you want to perform.</p>
 
-                <div class="modules-grid">
-                    <div class="module-card">
-                        <span>01</span>
-                        <h3>Security Headers</h3>
-                        <p>Checks important HTTP security headers.</p>
-                    </div>
+    <label>
+        <input type="checkbox" name="scan_modules" value="headers">
+        Security Headers
+    </label>
 
-                    <div class="module-card">
-                        <span>02</span>
-                        <h3>CSRF Detection</h3>
-                        <p>Checks forms for recognizable CSRF tokens.</p>
-                    </div>
+    <label>
+        <input type="checkbox" name="scan_modules" value="xss">
+        Reflected XSS
+    </label>
 
-                    <div class="module-card">
-                        <span>03</span>
-                        <h3>Reflected XSS</h3>
-                        <p>Checks for potentially unsafe reflected input.</p>
-                    </div>
+    <label>
+        <input type="checkbox" name="scan_modules" value="sqli">
+        SQL Injection
+    </label>
 
-                    <div class="module-card">
-                        <span>04</span>
-                        <h3>NoSQL Injection</h3>
-                        <p>Checks for suspicious query operator handling.</p>
-                    </div>
+    <label>
+        <input type="checkbox" name="scan_modules" value="csrf">
+        CSRF Detection
+    </label>
 
-                    <div class="module-card">
-                        <span>05</span>
-                        <h3>SQL Injection</h3>
-                        <p>Checks responses for database error indicators.</p>
-                    </div>
+</div>
+
+                <button type="submit" class="scan-button">
+                    Start Security Scan →
+                </button>
+
+            </form>
+
+            <div class="scan-info">
+                <span>ⓘ</span>
+                Only scan websites that you own or are explicitly
+                authorized to test. Consent does not replace
+                technical target validation.
+            </div>
+
+        </section>
+
+        <section class="modules-section">
+
+            <h2>Active Detection Modules</h2>
+
+            <div class="modules-grid">
+
+                <div class="module-card">
+                    <span>01</span>
+                    <h3>Security Headers</h3>
+                    <p>Checks important HTTP security headers.</p>
                 </div>
-            </section>
 
-            <footer class="dashboard-footer">
-                SecureScan © 2026 | Website Vulnerability Scanner
-            </footer>
+                <div class="module-card">
+                    <span>02</span>
+                    <h3>CSRF Detection</h3>
+                    <p>Checks forms for recognizable CSRF tokens.</p>
+                </div>
 
-        </main>
-    </div>
+                <div class="module-card">
+                    <span>03</span>
+                    <h3>Reflected XSS</h3>
+                    <p>Checks for potentially unsafe reflected input.</p>
+                </div>
+
+                <div class="module-card">
+                    <span>04</span>
+                    <h3>NoSQL Injection</h3>
+                    <p>Checks for suspicious query operator handling.</p>
+                </div>
+
+                <div class="module-card">
+                    <span>05</span>
+                    <h3>SQL Injection</h3>
+                    <p>Checks responses for database error indicators.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            SecureScan © 2026 | Website Vulnerability Scanner
+        </footer>
+
+    </main>
+
+</div>
 
 </body>
 </html>
-```

@@ -152,6 +152,10 @@
             </section>
 
             <div class="results-actions">
+                <a href="{{ url_for('download_report') }}"
+                    class="history-button">
+                    Download PDF Report ↓
+                </a>
                 <a href="/" class="scan-button">
                     Start Another Scan →
                 </a>
@@ -167,6 +171,24 @@
 
         </main>
     </div>
+    <div class="verification-section">
+    <h3>HTTP Request-Response Details</h3>
+
+    <p><strong>Request Method:</strong>
+        {{ http_details.method }}</p>
+
+    <p><strong>HTTP Status:</strong>
+        {{ http_details.status_code }}</p>
+
+    <p><strong>Response Time:</strong>
+        {{ http_details.response_time }} ms</p>
+
+    <p><strong>Content Type:</strong>
+        {{ http_details.content_type }}</p>
+
+    <p><strong>Response Size:</strong>
+        {{ http_details.response_size }} bytes</p>
+</div>
 
 </body>
 </html>

@@ -60,3 +60,34 @@ def get_scan_history():
     connection.close()
 
     return results
+
+def update_verification(record_id, status, notes):
+    allowed_statuses = [
+        "Pending",
+        "Verified",
+        "False Positive"
+    ]
+
+    if status not in allowed_statuses:
+        raise ValueError("Invalid verification status")
+
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    query = """
+        UPDATE scan_results
+        SET verification_status = %s,
+            verification_notes = %s,
+            verified_at = CURRENT_TIMESTAMP
+        WHERE id = %s
+    """
+
+    cursor.execute(query, (status, notes, record_id))
+    connection.commit()
+
+    updated = cursor.rowcount
+
+    cursor.close()
+    connection.close()
+
+    return updated
